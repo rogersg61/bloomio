@@ -1,0 +1,35 @@
+bloom.io - how to play anywhere
+
+WHY index.html alone didn't work before:
+The game is a multiplayer game. The page (index.html + CSS + JavaScript) talks to a
+small Node.js server that runs the world, the bots and your friends' flowers.
+Opening index.html by itself has no server to connect to, so it stays on the menu.
+
+THE EASY WAY (recommended):
+1. Unzip this folder somewhere permanent (e.g. Desktop or Documents).
+2. Make sure Node.js is installed once: https://nodejs.org (click the LTS button).
+3. Windows: double-click START-GAME.bat
+   Mac/Linux: run ./start.sh in a terminal (chmod +x start.sh first if needed).
+4. Your browser opens http://localhost:3000 - type a name and press PLAY.
+   Keep the black server window open while playing. Close it to stop.
+  Tip: use SIGN UP on the title screen to create a free account - your level,
+   petals and ring auto-save (in the data/ folder) and load again next visit.
+   Guests play without saving.
+
+ALTERNATIVE WAY:
+1. In this folder, run:  npm install   then   npm start
+2. Either open http://localhost:3000 in your browser,
+   OR double-click  public/index.html  (it now connects to the local server by itself).
+
+PLAYING WITH FRIENDS ON THE SAME WI-FI:
+1. Start the game as above on one PC.
+2. Find that PC's local IP: Windows "ipconfig" (IPv4), Mac/Linux "ipconfig getifaddr en0" / "hostname -I".
+3. Friends open  http://THAT-IP:3000  on their browser (same network).
+   (Windows Firewall may ask to allow Node.js - click Allow.)
+
+Files:
+- server.js            the game server (world, bots, loot, squads)
+- shared/constants.js  all game data (250 petals, 150 mobs, 10 biomes, portals)
+- public/              the page players see (index.html, style.css, game.js)
+- START-GAME.bat       one-click launcher (Windows)
+- start.sh             one-click launcher (Mac/Linux)

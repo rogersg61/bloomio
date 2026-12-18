@@ -1,0 +1,18 @@
+{
+  "name": "bloom-io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 2D top-down MMO flower arena: 250 petals, 150 mobs, 10 portal biomes, AI bots and Super boss events on a giant 64000x64000 world.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

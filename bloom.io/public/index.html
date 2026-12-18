@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#16251b">
+  <title>bloom.io</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="title-screen" class="title-screen">
+    <div class="title-petals" aria-hidden="true">
+      <span class="bg-petal p1"></span><span class="bg-petal p2"></span><span class="bg-petal p3"></span>
+      <span class="bg-petal p4"></span><span class="bg-petal p5"></span><span class="bg-petal p6"></span>
+    </div>
+    <div class="title-card">
+      <div class="logo-wrap">
+        <h1 class="logo">bloom<span>.io</span></h1>
+        <div class="logo-flower" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+      </div>
+      <p class="tagline">Grow a petal ring. Portal across a giant world. Hunt Supers with your squad.</p>
+      <div class="title-badges">
+        <span>301 PETALS</span><span>170 MOBS</span><span>12 BIOMES</span><span>8 RARITIES</span><span>GIANT WORLD</span>
+      </div>
+
+      <div class="login-fields">
+        <div class="auth-modes" role="tablist" aria-label="Login mode">
+          <button class="auth-mode active" data-mode="guest">GUEST</button>
+          <button class="auth-mode" data-mode="login">LOG IN</button>
+          <button class="auth-mode" data-mode="signup">SIGN UP</button>
+        </div>
+        <label class="field-label" for="username-input">YOUR FLOWER NAME</label>
+        <input id="username-input" class="text-input" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter a name...">
+        <div id="password-field" class="hidden">
+          <label class="field-label" for="password-input">PASSWORD</label>
+          <input id="password-input" class="text-input" type="password" maxlength="64" autocomplete="current-password" placeholder="Password (4+ characters)">
+          <div id="auth-hint" class="auth-hint">Your level, petals and ring auto-save to this account.</div>
+        </div>
+        <div id="saved-login" class="saved-login hidden">
+          <button id="saved-continue" class="mini-button blue">Continue saved login</button>
+          <button id="saved-logout" class="mini-button danger">Log out</button>
+        </div>
+        <div class="color-heading">
+          <span class="field-label">AVATAR COLOR</span>
+          <label class="custom-color" title="Custom color">
+            <input id="color-picker" type="color" value="#f4a6c1">
+            <span>+</span>
+          </label>
+        </div>
+        <div id="color-swatches" class="color-swatches">
+          <button class="swatch selected" data-color="#f4a6c1" style="--swatch:#f4a6c1" aria-label="Pink"></button>
+          <button class="swatch" data-color="#ffe65d" style="--swatch:#ffe65d" aria-label="Yellow"></button>
+          <button class="swatch" data-color="#7eef6d" style="--swatch:#7eef6d" aria-label="Green"></button>
+          <button class="swatch" data-color="#6fdcff" style="--swatch:#6fdcff" aria-label="Blue"></button>
+          <button class="swatch" data-color="#c98cff" style="--swatch:#c98cff" aria-label="Purple"></button>
+          <button class="swatch" data-color="#ff8a63" style="--swatch:#ff8a63" aria-label="Orange"></button>
+        </div>
+      </div>
+
+      <button id="play-button" class="big-button">PLAY</button>
+      <div id="connection-label" class="connection-label">Connecting to the meadow...</div>
+
+      <div class="title-controls">
+        <div><kbd>WASD</kbd><span>move</span></div>
+        <div><kbd>LEFT CLICK</kbd><span>attack ring</span></div>
+        <div><kbd>RIGHT CLICK</kbd><span>defend</span></div>
+        <div><kbd>1 - 0</kbd><span>swap petals</span></div>
+        <div><kbd>I</kbd><span>inventory</span></div>
+        <div><kbd>C</kbd><span>craft</span></div>
+        <div><kbd>X</kbd><span>squad</span></div>
+      </div>
+    </div>
+  </div>
+
+  <main id="game-shell" class="game-shell hidden">
+    <canvas id="game-canvas" aria-label="bloom.io game world"></canvas>
+
+    <div id="hud" class="hud">
+      <section id="player-panel" class="hud-panel player-panel">
+        <div class="player-topline">
+          <div id="hud-avatar" class="hud-avatar"><span></span><i></i><b></b></div>
+          <div class="player-identity">
+            <strong id="hud-name">Flower</strong>
+            <span id="hud-biome">Garden</span>
+          </div>
+          <div id="hud-level" class="level-pill">LV 1</div>
+        </div>
+        <div class="bar health-bar">
+          <div id="health-fill" class="bar-fill"></div>
+          <div id="shield-fill" class="bar-fill shield-fill"></div>
+          <span id="health-label" class="bar-label">100 / 100</span>
+        </div>
+        <div class="bar xp-bar">
+          <div id="xp-fill" class="bar-fill"></div>
+          <span id="xp-label" class="bar-label">XP 0 / 42</span>
+        </div>
+        <div class="stat-chips">
+          <span id="stat-armor">ARMOR 0</span>
+          <span id="stat-regen">REGEN 0</span>
+          <span id="stat-luck">LUCK 0</span>
+          <span id="stat-attract">ATTRACT 0</span>
+        </div>
+      </section>
+
+      <section id="boss-panel" class="boss-panel hidden">
+        <div class="boss-heading"><span id="boss-rarity">ULTRA</span><strong id="boss-name">Boss</strong><span id="boss-hp-text"></span></div>
+        <div class="boss-bar"><div id="boss-fill"></div></div>
+      </section>
+
+      <section id="map-panel" class="hud-panel map-panel">
+        <div class="panel-heading"><span>WORLD MAP</span><span id="map-coords">8000, 8000</span></div>
+        <canvas id="minimap" width="190" height="190"></canvas>
+        <div id="biome-legend" class="biome-legend">
+          <span style="--dot:#5aa94b">Garden</span>
+          <span style="--dot:#d8b663">Desert</span>
+          <span style="--dot:#247a45">Jungle</span>
+          <span style="--dot:#337ca8">Ocean</span>
+          <span style="--dot:#4a5055">Sewers</span>
+        </div>
+        <div class="panel-heading leaderboard-heading"><span>TOP 10</span><span>XP</span></div>
+        <ol id="leaderboard" class="leaderboard"><li class="empty-row">Waiting for players...</li></ol>
+      </section>
+
+      <section id="chat-panel" class="hud-panel chat-panel">
+        <div class="chat-tabs">
+          <button id="tab-local" class="chat-tab active" data-channel="local">LOCAL</button>
+          <button id="tab-global" class="chat-tab" data-channel="global">GLOBAL</button>
+          <span class="chat-hint">ENTER to type</span>
+        </div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="chat-input-row">
+          <span id="chat-channel-mark" class="channel-mark">L</span>
+          <input id="chat-input" class="chat-input" type="text" maxlength="160" autocomplete="off" placeholder="Say something...">
+        </div>
+      </section>
+
+      <section id="hotbar-panel" class="hotbar-panel">
+        <div class="hotbar-row-label"><span>ACTIVE RING</span><span id="active-slot-count">3 / 10</span></div>
+        <div id="active-row" class="hotbar-row active-row"></div>
+        <div class="hotbar-row-label reserve-label"><span>RESERVE BAG</span><span>R to swap</span></div>
+        <div id="reserve-row" class="hotbar-row reserve-row"></div>
+      </section>
+
+      <div class="action-buttons">
+        <button id="inventory-button" class="hud-button">INVENTORY <kbd>I</kbd></button>
+        <button id="craft-button" class="hud-button">CRAFT <kbd>C</kbd></button>
+        <button id="squad-button" class="hud-button">SQUAD <kbd>X</kbd></button>
+        <button id="mouse-button" class="hud-button">MOUSE FOLLOW <span id="mouse-toggle-state">OFF</span></button>
+        <button id="sound-button" class="hud-button">SOUND <span id="sound-toggle-state">ON</span></button>
+      </div>
+
+      <div id="announcement" class="announcement"></div>
+      <div id="toast-stack" class="toast-stack"></div>
+
+      <div id="death-overlay" class="death-overlay hidden">
+        <div class="death-card">
+          <span class="death-small">YOUR PETALS SCATTERED</span>
+          <h2>YOU FELL</h2>
+          <p>Respawning in <strong id="respawn-timer">5</strong>...</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tooltip" class="tooltip hidden"></div>
+
+    <div id="craft-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="craft-title">
+      <div class="modal-card craft-card">
+        <button class="modal-close" data-close="craft">×</button>
+        <div class="modal-eyebrow">PETAL FUSION</div>
+        <h2 id="craft-title">Crafting Circle</h2>
+        <p class="modal-copy">Place five identical petals of the same rarity into the circle. The higher the rarity, the rarer the bloom.</p>
+        <div class="craft-layout">
+          <div class="craft-left">
+            <div id="craft-circle" class="craft-circle"></div>
+            <div class="craft-meta">
+              <div><span>Success chance</span><strong id="craft-chance">64%</strong></div>
+              <div><span>Luck bonus</span><strong id="craft-luck">+0%</strong></div>
+            </div>
+            <button id="craft-submit" class="big-button small" disabled>CRAFT</button>
+            <button id="mega-craft-submit" class="big-button small mega-button">MEGA CRAFT ALL</button>
+            <div id="craft-result" class="craft-result"></div>
+          </div>
+          <div class="craft-right">
+            <div class="craft-inventory-heading"><span>YOUR PETALS</span><span id="craft-match-count">Click a stack to fill ×5</span></div>
+            <div class="inv-toolbar">
+              <input id="craft-search" class="text-input inv-search" type="text" placeholder="Search petals..." autocomplete="off">
+              <label class="inv-check"><input id="craft-grouped" type="checkbox" checked> Group</label>
+            </div>
+            <div id="craft-rarity-chips" class="rarity-chips"></div>
+            <div id="craft-inventory" class="craft-inventory"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="inventory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
+      <div class="modal-card inventory-card">
+        <button class="modal-close" data-close="inventory">×</button>
+        <div class="modal-eyebrow">BACKPACK · <span id="inventory-count">0</span> PETALS</div>
+        <h2 id="inventory-title">Inventory</h2>
+        <p class="modal-copy">Click a backpack petal, then click a ring slot to equip it. Click an equipped petal then a backpack slot to unequip. Double-click a backpack petal to equip it instantly. Press <kbd>/</kbd> to search.</p>
+        <div class="inv-toolbar">
+          <input id="inventory-search" class="text-input inv-search" type="text" placeholder="Search petals... ( / )" autocomplete="off">
+          <select id="inventory-category" class="inv-select">
+            <option value="all">All types</option>
+            <option value="melee">Melee</option>
+            <option value="ranged">Ranged</option>
+            <option value="support">Support</option>
+            <option value="defense">Defense</option>
+            <option value="control">Control</option>
+            <option value="elemental">Elemental</option>
+            <option value="utility">Utility</option>
+            <option value="summon">Summon</option>
+            <option value="debuff">Debuff</option>
+          </select>
+          <select id="inventory-sort" class="inv-select">
+            <option value="rarityDesc">Rarity: best first</option>
+            <option value="rarityAsc">Rarity: worst first</option>
+            <option value="damageDesc">Damage: high first</option>
+            <option value="nameAsc">Name A-Z</option>
+            <option value="newest">Newest last</option>
+          </select>
+          <label class="inv-check"><input id="inventory-grouped" type="checkbox" checked> Group</label>
+          <button id="equip-best-button" class="mini-button">EQUIP BEST</button>
+          <span id="inventory-match-count" class="inv-match-count"></span>
+        </div>
+        <div id="inventory-rarity-chips" class="rarity-chips"></div>
+        <div class="inv-view-tabs">
+          <button id="inv-view-backpack" class="chat-tab active">BACKPACK</button>
+          <button id="inv-view-dex" class="chat-tab">PETALDEX · ALL 301</button>
+          <span id="dex-selected-label" class="inv-match-count"></span>
+        </div>
+        <div class="inventory-layout">
+          <div>
+            <div class="craft-inventory-heading"><span>ACTIVE RING</span><span id="inventory-unlocked">10 SLOTS</span></div>
+            <div id="inventory-active" class="inventory-active"></div>
+            <div id="inventory-selected-info" class="inventory-selected-info">Select a petal to equip it.</div>
+          </div>
+          <div>
+            <div class="craft-inventory-heading"><span>BACKPACK</span><span>100 SLOTS</span></div>
+            <div id="inventory-grid" class="inventory-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="squad-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="squad-title">
+      <div class="modal-card squad-card">
+        <button class="modal-close" data-close="squad">×</button>
+        <div class="modal-eyebrow">UP TO 4 FLOWERS</div>
+        <h2 id="squad-title">Squad</h2>
+        <div id="squad-content" class="squad-content"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="vendor/socket.io.js"></script>
+  <script src="shared/constants.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
